@@ -1,0 +1,86 @@
+<section class="checkout">
+  <header>
+    <h1>Checkout</h1>
+    <p>Completa los datos de envío y revisa tu resumen antes de confirmar.</p>
+  </header>
+
+  <div class="layout">
+    <form [formGroup]="checkoutForm" (ngSubmit)="submit()" novalidate>
+      <label>
+        Nombre completo
+        <input formControlName="fullName" placeholder="Tu nombre" />
+        <span class="error" *ngIf="checkoutForm.controls.fullName.touched && checkoutForm.controls.fullName.invalid">
+          Ingresa al menos 3 caracteres.
+        </span>
+      </label>
+
+      <label>
+        Email
+        <input formControlName="email" placeholder="correo@ejemplo.com" type="email" />
+        <span class="error" *ngIf="checkoutForm.controls.email.touched && checkoutForm.controls.email.invalid">
+          Proporciona un correo válido.
+        </span>
+      </label>
+
+      <label>
+        Dirección
+        <input formControlName="address" placeholder="Calle, número, colonia" />
+      </label>
+
+      <div class="grid">
+        <label>
+          Ciudad
+          <input formControlName="city" placeholder="Ciudad" />
+        </label>
+        <label>
+          CP
+          <input formControlName="postalCode" placeholder="00000" />
+        </label>
+      </div>
+
+      <label>
+        Notas
+        <textarea formControlName="notes" rows="3" placeholder="Detalles para la entrega"></textarea>
+      </label>
+
+      <button class="btn primary" type="submit">Confirmar pedido</button>
+    </form>
+
+    <aside>
+      <h2>Resumen</h2>
+      <div *ngIf="items().length; else empty">
+        <ul>
+          <li *ngFor="let item of items()">
+            <div>
+              <strong>{{ item.product.name }}</strong>
+              <small>x{{ item.quantity }}</small>
+            </div>
+            <span>{{ item.product.price * item.quantity | currency:'MXN' }}</span>
+          </li>
+        </ul>
+        <p>
+          Subtotal
+          <span>{{ subtotal() | currency:'MXN' }}</span>
+        </p>
+        <p>
+          Envío
+          <span>{{ shipping() | currency:'MXN' }}</span>
+        </p>
+        <p class="total">
+          Total
+          <span>{{ total() | currency:'MXN' }}</span>
+        </p>
+      </div>
+      <ng-template #empty>
+        <p>No tienes productos en el carrito.</p>
+      </ng-template>
+    </aside>
+  </div>
+
+  <div class="confirmation" *ngIf="confirmation() as data">
+    <p>
+      ¡Pedido confirmado!<br />
+      <strong>{{ data.name }}</strong> recibirá el paquete en {{ data.address }}.
+    </p>
+  </div>
+</section>

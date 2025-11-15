@@ -1,0 +1,41 @@
+<section class="catalog">
+  <header>
+    <div>
+      <p class="eyebrow">Catálogo</p>
+      <h1>Productos disponibles</h1>
+      <p>Filtra por categoría o revisa todo. Haz clic para ver información completa.</p>
+    </div>
+    <div class="filters" role="toolbar" aria-label="Filtros por categoría">
+      <button class="chip" type="button" [class.active]="!selectedCategory()" (click)="filterByCategory()">
+        Todo
+      </button>
+      <button
+        class="chip"
+        type="button"
+        *ngFor="let category of categories()"
+        [class.active]="selectedCategory() === category.id"
+        (click)="filterByCategory(category.id)"
+      >
+        {{ category.name }}
+      </button>
+    </div>
+  </header>
+
+  <div class="results" *ngIf="products().length; else empty">
+    <article class="product" *ngFor="let product of products(); trackBy: trackById">
+      <img [src]="product.image" [alt]="product.name" loading="lazy" />
+      <div>
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.description }}</p>
+        <div class="bottom-row">
+          <span class="price">{{ product.price | currency:'MXN' }}</span>
+          <a class="btn ghost" [routerLink]="['/producto', product.id]">Detalle</a>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <ng-template #empty>
+    <p class="empty">No encontramos productos para esta categoría.</p>
+  </ng-template>
+</section>

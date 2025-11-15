@@ -1,0 +1,46 @@
+<section class="users">
+  <header>
+    <p class="eyebrow">Usuarios</p>
+    <h1>Equipo y clientes</h1>
+    <p>
+      Lista consumida desde <code>/api/users</code>. Selecciona para ver detalles rápidos y usarlo como panel
+      ligero de administración.
+    </p>
+  </header>
+
+  <div class="layout" *ngIf="users().length > 0; else empty">
+    <ul>
+      <li *ngFor="let user of users()" (click)="selectUser(user.id)" [class.active]="selectedId() === user.id">
+        <img [src]="user.avatar" [alt]="user.name" />
+        <div>
+          <strong>{{ user.name }}</strong>
+          <small>{{ user.role | titlecase }}</small>
+        </div>
+      </li>
+    </ul>
+
+    <aside *ngIf="selectedUser() as user">
+      <img [src]="user.avatar" [alt]="user.name" />
+      <h2>{{ user.name }}</h2>
+      <p class="role">{{ user.role | titlecase }}</p>
+      <dl>
+        <div>
+          <dt>Email</dt>
+          <dd>{{ user.email }}</dd>
+        </div>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ user.phone }}</dd>
+        </div>
+        <div>
+          <dt>Dirección</dt>
+          <dd>{{ user.address || 'No especificada' }}</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+
+  <ng-template #empty>
+    <p>No hay usuarios por mostrar.</p>
+  </ng-template>
+</section>

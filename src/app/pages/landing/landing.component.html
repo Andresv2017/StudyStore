@@ -1,0 +1,55 @@
+<section class="hero">
+  <div>
+    <p class="eyebrow">Ecommerce para estudiantes</p>
+    <h1>Equipo listo para tus clases y proyectos</h1>
+    <p>
+      Explora gadgets, esenciales de estudio y artículos para equilibrar tus días.
+      Pide hoy y recibe envíos rápidos dentro de México.
+    </p>
+    <div class="hero-actions">
+      <a routerLink="/catalogo" class="btn primary">Ver catálogo</a>
+      <a routerLink="/usuarios" class="btn ghost">Administrar usuarios</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <p>Entrega promedio</p>
+    <h3>48 horas</h3>
+    <span>CDMX y área conurbada</span>
+  </div>
+</section>
+
+<section class="categories" aria-label="Categorías destacadas">
+  <header>
+    <h2>Categorías</h2>
+    <a routerLink="/catalogo" class="link">Explorar todo</a>
+  </header>
+  <div class="grid">
+    <article *ngFor="let category of categories()" class="category-card">
+      <h3>{{ category.name }}</h3>
+      <p>{{ category.description }}</p>
+      <a routerLink="/catalogo" [queryParams]="{ categoria: category.id }">
+        Ver productos →
+      </a>
+    </article>
+  </div>
+</section>
+
+<section class="featured" aria-label="Productos destacados">
+  <header>
+    <h2>Lo más pedido esta semana</h2>
+  </header>
+  <div class="product-deck">
+    <article *ngFor="let product of featured()" class="product-card">
+      <img [src]="product.image" [alt]="product.name" loading="lazy" />
+      <div>
+        <p class="tag" *ngIf="product.tags?.length">{{ product.tags?.join(' · ') }}</p>
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.description }}</p>
+        <div class="price-row">
+          <span>{{ product.price | currency:'MXN' }}</span>
+          <a class="btn ghost" [routerLink]="['/producto', product.id]">Ver detalle</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

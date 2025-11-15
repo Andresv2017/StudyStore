@@ -1,0 +1,23 @@
+<a routerLink="/catalogo" class="link">← Volver al catálogo</a>
+<section *ngIf="product(); else notFound" class="detail">
+  <img [src]="product()!.image" [alt]="product()!.name" />
+  <div>
+    <p class="eyebrow">Producto</p>
+    <h1>{{ product()!.name }}</h1>
+    <p class="price">{{ product()!.price | currency:'MXN' }}</p>
+    <p>{{ product()!.description }}</p>
+    <div class="actions">
+      <button class="btn primary" type="button" (click)="addToCart(product())">
+        Agregar al carrito
+      </button>
+      <a class="btn ghost" routerLink="/carrito">Ver carrito</a>
+    </div>
+    <div *ngIf="product()!.tags?.length" class="tags">
+      <span *ngFor="let tag of product()!.tags">{{ tag }}</span>
+    </div>
+  </div>
+</section>
+
+<ng-template #notFound>
+  <p class="empty">No encontramos ese producto.</p>
+</ng-template>

@@ -1,0 +1,52 @@
+<section class="cart">
+  <header>
+    <h1>Carrito ({{ itemCount() }})</h1>
+    <div class="header-actions">
+      <button class="link" type="button" (click)="clear()" [disabled]="!items().length">
+        Vaciar
+      </button>
+      <a routerLink="/catalogo" class="btn ghost">Seguir comprando</a>
+    </div>
+  </header>
+
+  <div class="content" *ngIf="items().length; else empty">
+    <ul>
+      <li *ngFor="let item of items()">
+        <img [src]="item.product.image" [alt]="item.product.name" />
+        <div class="info">
+          <h3>{{ item.product.name }}</h3>
+          <p>{{ item.product.description }}</p>
+          <div class="qty">
+            <button type="button" (click)="decrease(item.product.id, item.quantity)">-</button>
+            <span>{{ item.quantity }}</span>
+            <button type="button" (click)="increase(item.product.id, item.quantity)">+</button>
+            <button class="link" type="button" (click)="remove(item.product.id)">
+              Quitar
+            </button>
+          </div>
+        </div>
+        <p class="price">{{ item.product.price * item.quantity | currency:'MXN' }}</p>
+      </li>
+    </ul>
+
+    <div class="summary">
+      <p>
+        Subtotal
+        <span>{{ subtotal() | currency:'MXN' }}</span>
+      </p>
+      <p>
+        Envío
+        <span>{{ shipping() | currency:'MXN' }}</span>
+      </p>
+      <p class="total">
+        Total estimado
+        <span>{{ total() | currency:'MXN' }}</span>
+      </p>
+      <a class="btn primary" routerLink="/checkout">Continuar al checkout</a>
+    </div>
+  </div>
+
+  <ng-template #empty>
+    <p class="empty">Tu carrito está vacío. ¡Agrega algo desde el catálogo!</p>
+  </ng-template>
+</section>
