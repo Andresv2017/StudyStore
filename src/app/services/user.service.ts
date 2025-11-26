@@ -1,51 +1,84 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 import { UserProfile } from '../models';
+import { API_ENDPOINTS } from '../config/api.config';
+
+type BackendRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_SUPPORT' | string;
+
+interface BackendUser {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  enabled: boolean;
+  roles: BackendRole[];
+  address?: string;
+  avatarUrl?: string;
+}
+
+interface PaginatedResponse<T> {
+  content: T[];
+}
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  private readonly fallbackUsers: UserProfile[] = [
-    {
-      id: 1,
-      name: 'María Torres',
-      email: 'maria.torres@example.com',
-      phone: '+52 55 1234 5678',
-      role: 'admin',
-      address: 'CDMX, Roma Norte',
-      avatar: 'https://i.pravatar.cc/150?img=47'
-    },
-    {
-      id: 2,
-      name: 'Luis Fernández',
-      email: 'luis.fernandez@example.com',
-      phone: '+52 33 2468 1357',
-      role: 'customer',
-      address: 'Guadalajara, Centro',
-      avatar: 'https://i.pravatar.cc/150?img=12'
-    },
-    {
-      id: 3,
-      name: 'Sofía López',
-      email: 'sofia.lopez@example.com',
-      phone: '+52 81 9988 1122',
-      role: 'support',
-      address: 'Monterrey, San Pedro',
-      avatar: 'https://i.pravatar.cc/150?img=65'
-    }
-  ];
+  private readonly http = inject(HttpClient);
 
-  constructor(private readonly http: HttpClient) {}
-
-  getUsers(): Observable<UserProfile[]> {
-    return this.http.get<UserProfile[]>('/api/users').pipe(
-      catchError(() => of(this.fallbackUsers))
-    );
+  getUsers(page = 0, size = 20): Observable<UserProfile[]> {
+    return this.http
+      .get<PaginatedResponse<BackendUser>>(API_ENDPOINTS.users, {
+        params: {
+          page: page.toString(),
+          size: size.toString()
+        }
+      })
+      .pipe(
+        map((response) => response.content.map((user) => this.toUserProfile(user))),
+        catchError((error) => {
+          console.error('Usuarios: error al consultar el backend', error);
+          return of([]);
+        })
+      );
   }
 
   getUserById(id: number): Observable<UserProfile | undefined> {
-    return this.getUsers().pipe(
-      map((users) => users.find((user) => user.id === id))
+    return this.http.get<BackendUser>(`${API_ENDPOINTS.users}/${id}`).pipe(
+      map((user) => this.toUserProfile(user)),
+      catchError((error) => {
+        console.error(`Usuarios: error al consultar el usuario ${id}`, error);
+        return of(undefined);
+      })
     );
+  }
+
+  private toUserProfile(user: BackendUser): UserProfile {
+    const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || user.email;
+    return {
+      id: user.id,
+      name,
+      email: user.email,
+      phone: user.phone,
+      role: this.mapRole(user.roles?.[0]),
+      address: user.address,
+      avatar: user.avatarUrl ?? this.buildAvatar(name)
+    };
+  }
+
+  private mapRole(role?: BackendRole): UserProfile['role'] {
+    switch (role) {
+      case 'ROLE_ADMIN':
+        return 'admin';
+      case 'ROLE_SUPPORT':
+        return 'support';
+      default:
+        return 'customer';
+    }
+  }
+
+  private buildAvatar(name: string): string {
+    const encoded = encodeURIComponent(name || 'Usuario');
+    return `https://ui-avatars.com/api/?name=${encoded}&background=0D8ABC&color=fff`;
   }
 }

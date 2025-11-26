@@ -1,85 +1,107 @@
-import { Injectable, Signal, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, Signal, computed, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { API_ENDPOINTS } from '../config/api.config';
 import { Category, Product } from '../models';
+
+interface BackendProduct {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  image?: string;
+  imageUrl?: string;
+  featured?: boolean;
+  tags?: string[];
+  category?: Category | number | null;
+  categoryId?: number;
+  categorySlug?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
-  private readonly categoriesSignal = signal<Category[]>([
-    { id: 'tech', name: 'Tecnología', description: 'Gadgets y accesorios' },
-    { id: 'study', name: 'Estudio', description: 'Material para clases' },
-    { id: 'lifestyle', name: 'Lifestyle', description: 'Decoración y hobbies' },
-    { id: 'wearables', name: 'Wearables', description: 'Moda y usables' }
-  ]);
-
-  private readonly productsSignal = signal<Product[]>([
-    {
-      id: 1,
-      name: 'Auriculares Focus Lite',
-      description: 'Bluetooth, cancelación pasiva de ruido, batería de 16h ideal para estudiar en bibliotecas.',
-      price: 48,
-      image: 'https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=800&q=60',
-      categoryId: 'tech',
-      featured: true,
-      tags: ['Nuevo', 'Popular']
-    },
-    {
-      id: 2,
-      name: 'Laptop NoteAir 14"',
-      description: 'Ultraliviana con batería de 10h y teclado retroiluminado para trabajos universitarios.',
-      price: 920,
-      image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=60',
-      categoryId: 'tech',
-      featured: true,
-      tags: ['Top ventas']
-    },
-    {
-      id: 3,
-      name: 'Cuaderno Reutilizable',
-      description: 'Digitaliza tus apuntes. Incluye pluma borrable y app para escanear.',
-      price: 32,
-      image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=800&q=60',
-      categoryId: 'study'
-    },
-    {
-      id: 4,
-      name: 'Silla ErgoFit',
-      description: 'Silla ergonómica compacta. Ideal para departamentos pequeños.',
-      price: 180,
-      image: 'https://images.unsplash.com/photo-1616628188502-414b553f3604?auto=format&fit=crop&w=800&q=60',
-      categoryId: 'lifestyle',
-      featured: true
-    },
-    {
-      id: 5,
-      name: 'Smartwatch Pulse Mini',
-      description: 'Controla hábitos de sueño, recordatorios y ritmo cardiaco.',
-      price: 110,
-      image: 'https://images.unsplash.com/photo-1473654729523-203e25dfda10?auto=format&fit=crop&w=800&q=60',
-      categoryId: 'wearables'
-    },
-    {
-      id: 6,
-      name: 'Lámpara StudyGlow',
-      description: 'Luz cálida con puertos USB y temporizador para sesiones Pomodoro.',
-      price: 45,
-      image: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=800&q=60',
-      categoryId: 'study'
-    }
-  ]);
+  private readonly http = inject(HttpClient);
+  private readonly categoriesSignal = signal<Category[]>([]);
+  private readonly productsSignal = signal<Product[]>([]);
+  private readonly loadingSignal = signal<boolean>(false);
+  private readonly errorSignal = signal<string | null>(null);
 
   readonly categories = computed(() => this.categoriesSignal());
   readonly products = computed(() => this.productsSignal());
-  readonly featuredProducts: Signal<Product[]> = computed(() =>
-    this.products().filter((product) => product.featured)
-  );
+  readonly featuredProducts: Signal<Product[]> = computed(() => {
+    const featured = this.products().filter((product) => product.featured);
+    if (featured.length > 0) {
+      return featured;
+    }
+    // Fallback: show the first few products to avoid an empty "Lo más pedido" section
+    return this.products().slice(0, 4);
+  });
+  readonly loading = computed(() => this.loadingSignal());
+  readonly error = computed(() => this.errorSignal());
+
+  constructor() {
+    this.refreshCatalog();
+  }
+
+  refreshCatalog(): void {
+    this.loadingSignal.set(true);
+    forkJoin({
+      categories: this.http.get<Category[]>(API_ENDPOINTS.categories),
+      products: this.http.get<BackendProduct[]>(API_ENDPOINTS.products)
+    }).subscribe({
+      next: ({ categories, products }) => {
+        this.categoriesSignal.set(categories);
+        this.productsSignal.set(products.map((product) => this.toProduct(product)));
+        this.errorSignal.set(null);
+        this.loadingSignal.set(false);
+      },
+      error: (error) => {
+        console.error('Catálogo: error al consultar el backend', error);
+        this.errorSignal.set('No pudimos cargar los datos del catálogo.');
+        this.loadingSignal.set(false);
+      }
+    });
+  }
 
   getProduct(id: number): Product | undefined {
     return this.products().find((product) => product.id === id);
   }
 
-  getProductsByCategory(categoryId?: string): Product[] {
+  getProductsByCategory(categoryId?: number): Product[] {
     if (!categoryId) {
       return this.products();
     }
-    return this.products().filter((product) => product.categoryId === categoryId);
+    const targetCategory = this.categories().find((category) => category.id === categoryId);
+    const targetSlug = targetCategory?.slug;
+    return this.products().filter((product) => {
+      if (product.categoryId != null) {
+        return product.categoryId === categoryId;
+      }
+      if (targetSlug) {
+        return product.categorySlug === targetSlug;
+      }
+      return false;
+    });
+  }
+
+  private toProduct(product: BackendProduct): Product {
+    const rawCategory = product.category;
+    const categoryId =
+      product.categoryId ??
+      (typeof rawCategory === 'number' ? rawCategory : rawCategory?.id ?? null);
+
+    return {
+      id: product.id,
+      name: product.name,
+      description: product.description,
+      price: product.price,
+      image: product.image ?? product.imageUrl ?? '',
+      categoryId,
+      categorySlug:
+        product.categorySlug ??
+        (typeof rawCategory === 'object' && rawCategory ? rawCategory.slug : undefined),
+      featured: product.featured ?? false,
+      tags: product.tags ?? []
+    };
   }
 }

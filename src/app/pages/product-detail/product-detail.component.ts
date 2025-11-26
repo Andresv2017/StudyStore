@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CurrencyPipe, NgFor, NgIf } from '@angular/common';
 import { ProductService } from '../../services/product.service';
@@ -17,12 +17,10 @@ export class ProductDetailComponent {
   private readonly productService = inject(ProductService);
   private readonly cartService = inject(CartService);
 
-  readonly product = signal<Product | undefined>(undefined);
-
-  constructor() {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.product.set(this.productService.getProduct(id));
-  }
+  private readonly productId = Number(this.route.snapshot.paramMap.get('id'));
+  readonly product = computed<Product | undefined>(() =>
+    this.productService.getProduct(this.productId)
+  );
 
   addToCart(product: Product | undefined): void {
     if (!product) {

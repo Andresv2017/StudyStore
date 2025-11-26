@@ -25,22 +25,22 @@
             </button>
           </div>
         </div>
-        <p class="price">{{ item.product.price * item.quantity | currency:'MXN' }}</p>
+        <p class="price">{{ item.product.price * item.quantity | currency:'PEN' }}</p>
       </li>
     </ul>
 
     <div class="summary">
       <p>
         Subtotal
-        <span>{{ subtotal() | currency:'MXN' }}</span>
+        <span>{{ subtotal() | currency:'PEN' }}</span>
       </p>
       <p>
         Envío
-        <span>{{ shipping() | currency:'MXN' }}</span>
+        <span>{{ shipping() | currency:'PEN' }}</span>
       </p>
       <p class="total">
         Total estimado
-        <span>{{ total() | currency:'MXN' }}</span>
+        <span>{{ total() | currency:'PEN' }}</span>
       </p>
       <a class="btn primary" routerLink="/checkout">Continuar al checkout</a>
     </div>

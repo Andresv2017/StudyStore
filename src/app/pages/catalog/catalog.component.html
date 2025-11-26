@@ -28,7 +28,7 @@
         <h3>{{ product.name }}</h3>
         <p>{{ product.description }}</p>
         <div class="bottom-row">
-          <span class="price">{{ product.price | currency:'MXN' }}</span>
+          <span class="price">{{ product.price | currency:'PEN' }}</span>
           <a class="btn ghost" [routerLink]="['/producto', product.id]">Detalle</a>
         </div>
       </div>

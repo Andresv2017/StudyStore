@@ -1,7 +1,9 @@
 export interface Category {
-  id: string;
+  id: number;
   name: string;
   description: string;
+  slug: string;
+  parent?: number | null;
 }
 
 export interface Product {
@@ -10,7 +12,8 @@ export interface Product {
   description: string;
   price: number;
   image: string;
-  categoryId: string;
+  categoryId?: number | null;
+  categorySlug?: string;
   featured?: boolean;
   tags?: string[];
 }

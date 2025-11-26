@@ -4,7 +4,7 @@
     <h1>Equipo listo para tus clases y proyectos</h1>
     <p>
       Explora gadgets, esenciales de estudio y artículos para equilibrar tus días.
-      Pide hoy y recibe envíos rápidos dentro de México.
+      Pide hoy y recibe envíos rápidos dentro de Perú.
     </p>
     <div class="hero-actions">
       <a routerLink="/catalogo" class="btn primary">Ver catálogo</a>
@@ -14,7 +14,7 @@
   <div class="hero-card">
     <p>Entrega promedio</p>
     <h3>48 horas</h3>
-    <span>CDMX y área conurbada</span>
+    <span>Lima Metropolitana y zonas urbanas</span>
   </div>
 </section>
 
@@ -46,7 +46,7 @@
         <h3>{{ product.name }}</h3>
         <p>{{ product.description }}</p>
         <div class="price-row">
-          <span>{{ product.price | currency:'MXN' }}</span>
+          <span>{{ product.price | currency:'PEN' }}</span>
           <a class="btn ghost" [routerLink]="['/producto', product.id]">Ver detalle</a>
         </div>
       </div>

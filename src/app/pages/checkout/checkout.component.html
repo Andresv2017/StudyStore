@@ -55,20 +55,20 @@
               <strong>{{ item.product.name }}</strong>
               <small>x{{ item.quantity }}</small>
             </div>
-            <span>{{ item.product.price * item.quantity | currency:'MXN' }}</span>
+            <span>{{ item.product.price * item.quantity | currency:'PEN' }}</span>
           </li>
         </ul>
         <p>
           Subtotal
-          <span>{{ subtotal() | currency:'MXN' }}</span>
+          <span>{{ subtotal() | currency:'PEN' }}</span>
         </p>
         <p>
           Envío
-          <span>{{ shipping() | currency:'MXN' }}</span>
+          <span>{{ shipping() | currency:'PEN' }}</span>
         </p>
         <p class="total">
           Total
-          <span>{{ total() | currency:'MXN' }}</span>
+          <span>{{ total() | currency:'PEN' }}</span>
         </p>
       </div>
       <ng-template #empty>

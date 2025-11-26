@@ -12,9 +12,9 @@
     <ul>
       <li *ngFor="let user of users()" (click)="selectUser(user.id)" [class.active]="selectedId() === user.id">
         <img [src]="user.avatar" [alt]="user.name" />
-        <div>
-          <strong>{{ user.name }}</strong>
-          <small>{{ user.role | titlecase }}</small>
+        <div class="user-info">
+          <strong class="user-name">{{ user.name }}</strong>
+          <span class="user-role">{{ user.role | titlecase }}</span>
         </div>
       </li>
     </ul>
@@ -31,10 +31,6 @@
         <div>
           <dt>Teléfono</dt>
           <dd>{{ user.phone }}</dd>
-        </div>
-        <div>
-          <dt>Dirección</dt>
-          <dd>{{ user.address || 'No especificada' }}</dd>
         </div>
       </dl>
     </aside>

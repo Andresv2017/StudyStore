@@ -14,7 +14,7 @@ import { Product } from '../../models';
 export class CatalogComponent {
   private readonly productService = inject(ProductService);
   private readonly route = inject(ActivatedRoute);
-  readonly selectedCategory = signal<string | undefined>(undefined);
+  readonly selectedCategory = signal<number | undefined>(undefined);
 
   readonly categories = computed(() => this.productService.categories());
   readonly products = computed(() =>
@@ -22,9 +22,12 @@ export class CatalogComponent {
   );
 
   constructor() {
-    const initialCategory = this.route.snapshot.queryParamMap.get('categoria');
-    if (initialCategory) {
-      this.selectedCategory.set(initialCategory);
+    const initialCategoryParam = this.route.snapshot.queryParamMap.get('categoria');
+    if (initialCategoryParam) {
+      const parsed = Number(initialCategoryParam);
+      if (!Number.isNaN(parsed)) {
+        this.selectedCategory.set(parsed);
+      }
     }
   }
 
@@ -32,7 +35,7 @@ export class CatalogComponent {
     return product.id;
   }
 
-  filterByCategory(categoryId?: string): void {
+  filterByCategory(categoryId?: number): void {
     this.selectedCategory.set(categoryId);
   }
 }
